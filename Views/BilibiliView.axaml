@@ -75,7 +75,7 @@
                                 </TextBox.InnerLeftContent>
                             </TextBox>
                             <ComboBox Grid.Column="1" Width="168" AutomationProperties.Name="关注排序"
-                                      ToolTip.Tip="最常访问（反向）：从最不常访问的一端开始排列"
+                                      ToolTip.Tip="（反向）从相反的一端开始排列：最近关注反向＝最早关注在前，最常访问反向＝最不常访问在前"
                                       ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:BilibiliSortOptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
