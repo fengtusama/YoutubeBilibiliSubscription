@@ -23,6 +23,12 @@ public partial class BilibiliFollowing : ObservableObject
 
     public string OfficialText { get; set; } = string.Empty;
 
+    /// <summary>对方也关注了本账号（B 站关系 attribute = 6）。</summary>
+    public bool IsMutual { get; init; }
+
+    /// <summary>列表右侧的关系徽章文字：已互粉 / 已关注。</summary>
+    public string RelationBadgeText => IsMutual ? "已互粉" : "已关注";
+
     /// <summary>e.g. mid · 已关注</summary>
     public string MetaLine { get; set; } = string.Empty;
 

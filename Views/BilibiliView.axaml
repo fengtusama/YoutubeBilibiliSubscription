@@ -130,8 +130,8 @@
                                                                        TextTrimming="CharacterEllipsis" />
                                                         </StackPanel>
                                                     </Button>
-                                                    <Border Classes="badge" Grid.Column="3">
-                                                        <TextBlock Text="已关注" />
+                                                    <Border Classes="badge" Classes.mutual="{Binding IsMutual}" Grid.Column="3">
+                                                        <TextBlock Text="{Binding RelationBadgeText}" />
                                                     </Border>
                                                 </Grid>
                                             </Border>

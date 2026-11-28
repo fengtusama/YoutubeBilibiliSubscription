@@ -381,6 +381,8 @@ public sealed class BilibiliApiClient : IDisposable
                 var face = item.TryGetProperty("face", out var f) ? f.GetString() ?? "" : "";
                 var sign = item.TryGetProperty("sign", out var s) ? s.GetString() ?? "" : "";
                 var mtime = item.TryGetProperty("mtime", out var mt) ? mt.GetInt64() : 0;
+                // relation attribute: 2 = 已关注, 6 = 互相关注（已互粉）
+                var attribute = item.TryGetProperty("attribute", out var attr) ? attr.GetInt32() : 0;
                 var official = "";
                 if (item.TryGetProperty("official_verify", out var ov)
                     && ov.TryGetProperty("desc", out var od))
@@ -401,6 +403,7 @@ public sealed class BilibiliApiClient : IDisposable
                     FollowedAt = followedAt,
                     OfficialText = official,
                     MetaLine = BuildMetaLine(itemMid, followedAt, official),
+                    IsMutual = attribute == 6,
                     SortIndex = index++,
                 });
             }
