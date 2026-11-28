@@ -74,7 +74,8 @@
                                               Foreground="{StaticResource MutedBrush}" IsHitTestVisible="False" />
                                 </TextBox.InnerLeftContent>
                             </TextBox>
-                            <ComboBox Grid.Column="1" Width="128" AutomationProperties.Name="关注排序"
+                            <ComboBox Grid.Column="1" Width="168" AutomationProperties.Name="关注排序"
+                                      ToolTip.Tip="最常访问（反向）：从最不常访问的一端开始排列"
                                       ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSortOption}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:BilibiliSortOptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>

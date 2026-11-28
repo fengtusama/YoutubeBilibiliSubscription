@@ -61,13 +61,15 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     public partial string ConfirmOpenBrowserMessage { get; set; } = string.Empty;
 
     /// <summary>
-    /// Sort options matching bilibili.com 关注列表（最常访问 / 最近关注）.
+    /// Sort options matching bilibili.com 关注列表（最常访问 / 最近关注），
+    /// 并额外提供最常访问的反向排序。
     /// Changing selection re-fetches so order matches the server.
     /// </summary>
     public IReadOnlyList<BilibiliSortOptionItem> SortOptions { get; } =
     [
         new(BilibiliFollowingSortMode.RecentFollow, "最近关注"),
         new(BilibiliFollowingSortMode.MostVisited, "最常访问"),
+        new(BilibiliFollowingSortMode.MostVisitedReversed, "最常访问（反向）"),
     ];
 
     [ObservableProperty]
@@ -289,6 +291,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         var sortLabel = sortMode switch
         {
             BilibiliFollowingSortMode.MostVisited => "最常访问",
+            BilibiliFollowingSortMode.MostVisitedReversed => "最常访问（反向）",
             _ => "最近关注",
         };
         StatusMessage = $"已载入 {Channels.Count} 个关注 UP（总数 {TotalCount}，排序：{sortLabel}）。";

@@ -18,6 +18,12 @@ public enum BilibiliFollowingSortMode
 
     /// <summary>最近关注 — API: order_type empty (by follow time)</summary>
     RecentFollow = 1,
+
+    /// <summary>
+    /// 最常访问（反向）— 同 order_type=attention，取回后在本机反转顺序，
+    /// 用于从最不常访问的一端开始整理。
+    /// </summary>
+    MostVisitedReversed = 2,
 }
 
 public sealed class BilibiliApiClient : IDisposable
@@ -331,8 +337,9 @@ public sealed class BilibiliApiClient : IDisposable
         var index = 0;
         var orderTypeQuery = sortMode switch
         {
-            // 最常访问
-            BilibiliFollowingSortMode.MostVisited => "&order_type=attention",
+            // 最常访问（反向复用同一 API 顺序，取回后在下方反转）
+            BilibiliFollowingSortMode.MostVisited or BilibiliFollowingSortMode.MostVisitedReversed
+                => "&order_type=attention",
             // 最近关注（默认）：order_type 留空，按关注时间
             BilibiliFollowingSortMode.RecentFollow => "",
             _ => "",
@@ -400,6 +407,14 @@ public sealed class BilibiliApiClient : IDisposable
             // Safety cap
             if (pn > 500)
                 break;
+        }
+
+        // 反向排序：整份列表取回后反转，SortIndex 重新编号以保持显示顺序一致。
+        if (sortMode == BilibiliFollowingSortMode.MostVisitedReversed)
+        {
+            result.Reverse();
+            for (var i = 0; i < result.Count; i++)
+                result[i].SortIndex = i;
         }
 
         if (total <= 0)
