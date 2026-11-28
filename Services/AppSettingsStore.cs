@@ -20,8 +20,6 @@ public sealed class AppSettings
     /// <summary>Hide <see cref="ExcludedMids"/> rows in the Bilibili list (default on).</summary>
     public bool ExcludeAlts { get; set; } = true;
 
-    public bool ExcludeFollowedToday { get; set; }
-
     public bool ExcludeFollowedRange { get; set; }
     public DateOnly? FollowRangeStart { get; set; }
     public DateOnly? FollowRangeEnd { get; set; }

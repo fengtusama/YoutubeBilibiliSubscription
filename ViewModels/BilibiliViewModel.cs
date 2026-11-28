@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using YoutubeSubscription.Models;
@@ -16,9 +15,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     private readonly FileDialogService _fileDialogs;
     private readonly HashSet<long> _excludedMids;
     private CancellationTokenSource? _loadCts;
-    private DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
     private (DateOnly Start, DateOnly End) _followRange;
-    private readonly DispatcherTimer _dateTimer = new() { Interval = TimeSpan.FromMinutes(1) };
 
     /// <summary>建構期間還原設定時，不要立刻把預設值寫回 settings.json。</summary>
     private bool _settingsLoaded;
@@ -65,15 +62,6 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     public partial int AltCount { get; set; }
 
     public string ExcludeAltText => $"排除分身（{AltCount}）";
-
-    [ObservableProperty]
-    public partial bool ExcludeFollowedToday { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ExcludeFollowedTodayText))]
-    public partial int FollowedTodayCount { get; set; }
-
-    public string ExcludeFollowedTodayText => $"排除今天关注（{FollowedTodayCount}）";
 
     [ObservableProperty]
     public partial bool ExcludeFollowedRange { get; set; }
@@ -158,21 +146,18 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         SelectedSortOption = ResolveSavedSortOption(settings.BilibiliSortMode);
         _suppressSortReload = false;
         ExcludeAlts = settings.ExcludeAlts;
-        ExcludeFollowedToday = settings.ExcludeFollowedToday;
+        var today = DateTime.Today;
         var hasSavedRange = settings.FollowRangeStart <= settings.FollowRangeEnd;
-        FollowRangeStart = (hasSavedRange ? settings.FollowRangeStart!.Value : _today).ToDateTime(TimeOnly.MinValue);
-        FollowRangeEnd = (hasSavedRange ? settings.FollowRangeEnd!.Value : _today).ToDateTime(TimeOnly.MinValue);
+        FollowRangeStart = hasSavedRange ? settings.FollowRangeStart!.Value.ToDateTime(TimeOnly.MinValue) : today;
+        FollowRangeEnd = hasSavedRange ? settings.FollowRangeEnd!.Value.ToDateTime(TimeOnly.MinValue) : today;
         ExcludeFollowedRange = hasSavedRange && settings.ExcludeFollowedRange;
         _settingsLoaded = true;
         Channels.CollectionChanged += OnChannelsCollectionChanged;
-        _dateTimer.Tick += OnDateTick;
-        _dateTimer.Start();
         _ = TryRestoreSessionAsync();
     }
 
     public void Dispose()
     {
-        _dateTimer.Stop();
         _loadCts?.Cancel();
         _api.Dispose();
     }
@@ -196,25 +181,6 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
 
         if (_settingsLoaded)
             AppSettingsStore.Update(s => s.ExcludeAlts = value);
-    }
-
-    partial void OnExcludeFollowedTodayChanged(bool value)
-    {
-        DeselectFilteredOut();
-        ApplyFilter();
-        if (_settingsLoaded)
-            AppSettingsStore.Update(s => s.ExcludeFollowedToday = value);
-    }
-
-    private void OnDateTick(object? sender, EventArgs e)
-    {
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        if (_today == today)
-            return;
-
-        _today = today;
-        DeselectFilteredOut();
-        ApplyFilter();
     }
 
     partial void OnFollowRangeStartChanged(DateTime? value) => UpdateFollowRange();
@@ -259,7 +225,6 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
 
     private bool IsFilteredOut(BilibiliFollowing channel) =>
         (ExcludeMutual && channel.IsMutual) || (ExcludeAlts && channel.IsAlt)
-        || (ExcludeFollowedToday && channel.FollowedOn == _today)
         || (ExcludeFollowedRange && IsInFollowRange(channel));
 
     partial void OnSelectedSortOptionChanged(BilibiliSortOptionItem? value)
@@ -327,7 +292,6 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     {
         MutualCount = Channels.Count(c => c.IsMutual);
         AltCount = Channels.Count(c => c.IsAlt);
-        FollowedTodayCount = Channels.Count(c => c.FollowedOn == _today);
         FollowRangeCount = Channels.Count(IsInFollowRange);
 
         var q = (FilterText ?? string.Empty).Trim();

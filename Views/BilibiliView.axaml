@@ -95,9 +95,6 @@
                                         <CheckBox Content="{Binding ExcludeAltText}" IsChecked="{Binding ExcludeAlts}"
                                                   VerticalAlignment="Center"
                                                   ToolTip.Tip="勾选后列表隐藏分身名单中的 UP（settings.json → ExcludedMids），且「全选」「前 33 个」都不会选中他们" />
-                                        <CheckBox Content="{Binding ExcludeFollowedTodayText}" IsChecked="{Binding ExcludeFollowedToday}"
-                                                  VerticalAlignment="Center"
-                                                  ToolTip.Tip="按本机日期隐藏今天新关注的 UP，并取消对他们的勾选" />
                                     </WrapPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
                                         <Button Content="前 33 个" Command="{Binding SelectFirst33Command}"
