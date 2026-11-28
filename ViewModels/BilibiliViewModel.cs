@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using YoutubeSubscription.Models;
@@ -15,6 +16,8 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     private readonly FileDialogService _fileDialogs;
     private readonly HashSet<long> _excludedMids;
     private CancellationTokenSource? _loadCts;
+    private DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+    private readonly DispatcherTimer _dateTimer = new() { Interval = TimeSpan.FromMinutes(1) };
 
     /// <summary>建構期間還原設定時，不要立刻把預設值寫回 settings.json。</summary>
     private bool _settingsLoaded;
@@ -61,6 +64,15 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     public partial int AltCount { get; set; }
 
     public string ExcludeAltText => $"排除分身（{AltCount}）";
+
+    [ObservableProperty]
+    public partial bool ExcludeFollowedToday { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExcludeFollowedTodayText))]
+    public partial int FollowedTodayCount { get; set; }
+
+    public string ExcludeFollowedTodayText => $"排除今天关注（{FollowedTodayCount}）";
 
     [ObservableProperty]
     public partial bool IsConfirmUnfollowVisible { get; set; }
@@ -120,13 +132,17 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         SelectedSortOption = ResolveSavedSortOption(settings.BilibiliSortMode);
         _suppressSortReload = false;
         ExcludeAlts = settings.ExcludeAlts;
+        ExcludeFollowedToday = settings.ExcludeFollowedToday;
         _settingsLoaded = true;
         Channels.CollectionChanged += OnChannelsCollectionChanged;
+        _dateTimer.Tick += OnDateTick;
+        _dateTimer.Start();
         _ = TryRestoreSessionAsync();
     }
 
     public void Dispose()
     {
+        _dateTimer.Stop();
         _loadCts?.Cancel();
         _api.Dispose();
     }
@@ -152,6 +168,25 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
             AppSettingsStore.Update(s => s.ExcludeAlts = value);
     }
 
+    partial void OnExcludeFollowedTodayChanged(bool value)
+    {
+        DeselectFilteredOut();
+        ApplyFilter();
+        if (_settingsLoaded)
+            AppSettingsStore.Update(s => s.ExcludeFollowedToday = value);
+    }
+
+    private void OnDateTick(object? sender, EventArgs e)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        if (_today == today)
+            return;
+
+        _today = today;
+        DeselectFilteredOut();
+        ApplyFilter();
+    }
+
     /// <summary>取消已被「排除」条件隐藏的勾选，避免被排除后仍被取消关注。</summary>
     private void DeselectFilteredOut()
     {
@@ -167,7 +202,8 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     }
 
     private bool IsFilteredOut(BilibiliFollowing channel) =>
-        (ExcludeMutual && channel.IsMutual) || (ExcludeAlts && channel.IsAlt);
+        (ExcludeMutual && channel.IsMutual) || (ExcludeAlts && channel.IsAlt)
+        || (ExcludeFollowedToday && channel.FollowedOn == _today);
 
     partial void OnSelectedSortOptionChanged(BilibiliSortOptionItem? value)
     {
@@ -234,14 +270,10 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     {
         MutualCount = Channels.Count(c => c.IsMutual);
         AltCount = Channels.Count(c => c.IsAlt);
+        FollowedTodayCount = Channels.Count(c => c.FollowedOn == _today);
 
         var q = (FilterText ?? string.Empty).Trim();
-        IEnumerable<BilibiliFollowing> source = Channels.OrderBy(c => c.SortIndex);
-
-        if (ExcludeMutual)
-            source = source.Where(c => !c.IsMutual);
-        if (ExcludeAlts)
-            source = source.Where(c => !c.IsAlt);
+        IEnumerable<BilibiliFollowing> source = Channels.Where(c => !IsFilteredOut(c)).OrderBy(c => c.SortIndex);
 
         if (!string.IsNullOrEmpty(q))
         {
@@ -422,7 +454,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         RecalculateSelectedCount();
         var skipped = Channels.Count - targets.Count;
         StatusMessage = skipped > 0
-            ? $"已全选 {targets.Count} 个关注 UP（已排除 {skipped} 个已互粉／分身）。"
+            ? $"已全选 {targets.Count} 个关注 UP（已按条件排除 {skipped} 个）。"
             : $"已全选全部 {targets.Count} 个关注 UP。";
     }
 

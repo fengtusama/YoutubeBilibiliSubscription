@@ -390,9 +390,9 @@ public sealed class BilibiliApiClient : IDisposable
                     official = od.GetString() ?? "";
                 }
 
-                var followedAt = mtime > 0
-                    ? DateTimeOffset.FromUnixTimeSeconds(mtime).LocalDateTime.ToString("yyyy-MM-dd")
-                    : "";
+                DateOnly? followedOn = mtime > 0
+                    ? DateOnly.FromDateTime(DateTimeOffset.FromUnixTimeSeconds(mtime).LocalDateTime)
+                    : null;
 
                 result.Add(new BilibiliFollowing
                 {
@@ -400,9 +400,9 @@ public sealed class BilibiliApiClient : IDisposable
                     Name = uname,
                     Sign = sign.Replace('\n', ' ').Replace('\r', ' ').Trim(),
                     FaceUrl = face,
-                    FollowedAt = followedAt,
+                    FollowedOn = followedOn,
                     OfficialText = official,
-                    MetaLine = BuildMetaLine(itemMid, followedAt, official),
+                    MetaLine = BuildMetaLine(itemMid, followedOn, official),
                     IsMutual = attribute == 6,
                     SortIndex = index++,
                 });
@@ -524,11 +524,11 @@ public sealed class BilibiliApiClient : IDisposable
         return $"{action}失败：[{code}] {detail}";
     }
 
-    private static string BuildMetaLine(long mid, string followedAt, string official)
+    private static string BuildMetaLine(long mid, DateOnly? followedOn, string official)
     {
         var parts = new List<string> { $"UID {mid}" };
-        if (!string.IsNullOrEmpty(followedAt))
-            parts.Add($"关注于 {followedAt}");
+        if (followedOn is not null)
+            parts.Add($"关注于 {followedOn:yyyy-MM-dd}");
         if (!string.IsNullOrEmpty(official))
             parts.Add(official);
         return string.Join(" · ", parts);

@@ -19,6 +19,8 @@ public sealed class AppSettings
 
     /// <summary>Hide <see cref="ExcludedMids"/> rows in the Bilibili list (default on).</summary>
     public bool ExcludeAlts { get; set; } = true;
+
+    public bool ExcludeFollowedToday { get; set; }
 }
 
 /// <summary>

@@ -18,8 +18,7 @@ public partial class BilibiliFollowing : ObservableObject
 
     public string SpaceUrl => Mid > 0 ? $"https://space.bilibili.com/{Mid}" : string.Empty;
 
-    /// <summary>Follow time (unix seconds → display).</summary>
-    public string FollowedAt { get; set; } = string.Empty;
+    public DateOnly? FollowedOn { get; init; }
 
     public string OfficialText { get; set; } = string.Empty;
 
