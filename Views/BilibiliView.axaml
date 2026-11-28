@@ -109,6 +109,19 @@
                                         <Button Name="RemoveSelection" Content="取消关注" Command="{Binding RequestUnfollowCommand}" Classes="danger" />
                                     </StackPanel>
                                 </Grid>
+                                <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                    <CheckBox Content="{Binding ExcludeFollowedRangeText}" IsChecked="{Binding ExcludeFollowedRange}"
+                                              IsEnabled="{Binding CanToggleRange}" VerticalAlignment="Center"
+                                              ToolTip.Tip="隐藏在所选区间内关注的 UP，并清除其勾选。包含开始和结束当天。" />
+                                    <CalendarDatePicker SelectedDate="{Binding FollowRangeStart, Mode=TwoWay}" Width="152"
+                                                        SelectedDateFormat="Custom" CustomDateFormatString="yyyy-MM-dd"
+                                                        PlaceholderText="开始日期" AutomationProperties.Name="开始日期" />
+                                    <TextBlock Text="至" VerticalAlignment="Center" />
+                                    <CalendarDatePicker SelectedDate="{Binding FollowRangeEnd, Mode=TwoWay}" Width="152"
+                                                        SelectedDateFormat="Custom" CustomDateFormatString="yyyy-MM-dd"
+                                                        PlaceholderText="结束日期" AutomationProperties.Name="结束日期" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding RangeError}" IsVisible="{Binding !IsRangeValid}" Classes="caption" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
                         <Grid Grid.Row="2">

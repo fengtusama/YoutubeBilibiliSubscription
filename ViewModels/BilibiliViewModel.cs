@@ -17,6 +17,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     private readonly HashSet<long> _excludedMids;
     private CancellationTokenSource? _loadCts;
     private DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+    private (DateOnly Start, DateOnly End) _followRange;
     private readonly DispatcherTimer _dateTimer = new() { Interval = TimeSpan.FromMinutes(1) };
 
     /// <summary>建構期間還原設定時，不要立刻把預設值寫回 settings.json。</summary>
@@ -73,6 +74,27 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     public partial int FollowedTodayCount { get; set; }
 
     public string ExcludeFollowedTodayText => $"排除今天关注（{FollowedTodayCount}）";
+
+    [ObservableProperty]
+    public partial bool ExcludeFollowedRange { get; set; }
+
+    [ObservableProperty]
+    public partial DateTime? FollowRangeStart { get; set; }
+
+    [ObservableProperty]
+    public partial DateTime? FollowRangeEnd { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExcludeFollowedRangeText))]
+    public partial int FollowRangeCount { get; set; }
+
+    public string ExcludeFollowedRangeText => $"排除日期区间（{FollowRangeCount}）";
+
+    public bool IsRangeValid => FollowRangeStart?.Date <= FollowRangeEnd?.Date;
+    public bool CanToggleRange => IsRangeValid || ExcludeFollowedRange;
+    public string RangeError => ExcludeFollowedRange
+        ? $"请输入有效的起止日期。目前仍排除 {_followRange.Start:yyyy-MM-dd} 至 {_followRange.End:yyyy-MM-dd}。"
+        : "请选择完整日期区间，开始日期须早于或等于结束日期。";
 
     [ObservableProperty]
     public partial bool IsConfirmUnfollowVisible { get; set; }
@@ -133,6 +155,10 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         _suppressSortReload = false;
         ExcludeAlts = settings.ExcludeAlts;
         ExcludeFollowedToday = settings.ExcludeFollowedToday;
+        var hasSavedRange = settings.FollowRangeStart <= settings.FollowRangeEnd;
+        FollowRangeStart = (hasSavedRange ? settings.FollowRangeStart!.Value : _today).ToDateTime(TimeOnly.MinValue);
+        FollowRangeEnd = (hasSavedRange ? settings.FollowRangeEnd!.Value : _today).ToDateTime(TimeOnly.MinValue);
+        ExcludeFollowedRange = hasSavedRange && settings.ExcludeFollowedRange;
         _settingsLoaded = true;
         Channels.CollectionChanged += OnChannelsCollectionChanged;
         _dateTimer.Tick += OnDateTick;
@@ -187,6 +213,32 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         ApplyFilter();
     }
 
+    partial void OnFollowRangeStartChanged(DateTime? value) => UpdateFollowRange();
+    partial void OnFollowRangeEndChanged(DateTime? value) => UpdateFollowRange();
+    partial void OnExcludeFollowedRangeChanged(bool value) => UpdateFollowRange();
+
+    private void UpdateFollowRange()
+    {
+        if (IsRangeValid)
+            _followRange = (DateOnly.FromDateTime(FollowRangeStart!.Value), DateOnly.FromDateTime(FollowRangeEnd!.Value));
+
+        OnPropertyChanged(nameof(IsRangeValid));
+        OnPropertyChanged(nameof(CanToggleRange));
+        OnPropertyChanged(nameof(RangeError));
+        DeselectFilteredOut();
+        ApplyFilter();
+        if (_settingsLoaded)
+            AppSettingsStore.Update(s =>
+            {
+                s.ExcludeFollowedRange = ExcludeFollowedRange;
+                s.FollowRangeStart = _followRange.Start;
+                s.FollowRangeEnd = _followRange.End;
+            });
+    }
+
+    private bool IsInFollowRange(BilibiliFollowing channel) =>
+        channel.FollowedOn >= _followRange.Start && channel.FollowedOn <= _followRange.End;
+
     /// <summary>取消已被「排除」条件隐藏的勾选，避免被排除后仍被取消关注。</summary>
     private void DeselectFilteredOut()
     {
@@ -203,7 +255,8 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
 
     private bool IsFilteredOut(BilibiliFollowing channel) =>
         (ExcludeMutual && channel.IsMutual) || (ExcludeAlts && channel.IsAlt)
-        || (ExcludeFollowedToday && channel.FollowedOn == _today);
+        || (ExcludeFollowedToday && channel.FollowedOn == _today)
+        || (ExcludeFollowedRange && IsInFollowRange(channel));
 
     partial void OnSelectedSortOptionChanged(BilibiliSortOptionItem? value)
     {
@@ -271,6 +324,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         MutualCount = Channels.Count(c => c.IsMutual);
         AltCount = Channels.Count(c => c.IsAlt);
         FollowedTodayCount = Channels.Count(c => c.FollowedOn == _today);
+        FollowRangeCount = Channels.Count(IsInFollowRange);
 
         var q = (FilterText ?? string.Empty).Trim();
         IEnumerable<BilibiliFollowing> source = Channels.Where(c => !IsFilteredOut(c)).OrderBy(c => c.SortIndex);

@@ -21,6 +21,10 @@ public sealed class AppSettings
     public bool ExcludeAlts { get; set; } = true;
 
     public bool ExcludeFollowedToday { get; set; }
+
+    public bool ExcludeFollowedRange { get; set; }
+    public DateOnly? FollowRangeStart { get; set; }
+    public DateOnly? FollowRangeEnd { get; set; }
 }
 
 /// <summary>
