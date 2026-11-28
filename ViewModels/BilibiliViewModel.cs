@@ -40,6 +40,15 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string FilterText { get; set; } = string.Empty;
 
+    /// <summary>排除已互粉的 UP：列表隐藏，且全选 / 前 N 个不会选中他们。</summary>
+    [ObservableProperty]
+    public partial bool ExcludeMutual { get; set; }
+
+    [ObservableProperty]
+    public partial int MutualCount { get; set; }
+
+    public string ExcludeMutualText => $"排除已互粉（{MutualCount}）";
+
     [ObservableProperty]
     public partial bool IsConfirmUnfollowVisible { get; set; }
 
@@ -107,7 +116,21 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
 
     partial void OnTotalCountChanged(long value) => OnPropertyChanged(nameof(TotalCountText));
     partial void OnSelectedCountChanged(int value) => OnPropertyChanged(nameof(SelectedCountText));
+    partial void OnMutualCountChanged(int value) => OnPropertyChanged(nameof(ExcludeMutualText));
     partial void OnFilterTextChanged(string value) => ApplyFilter();
+
+    partial void OnExcludeMutualChanged(bool value)
+    {
+        // 勾选时先取消已互粉的勾选，避免被「排除」后仍被取消关注。
+        if (value)
+        {
+            foreach (var ch in Channels.Where(c => c.IsMutual && c.IsSelected))
+                ch.IsSelected = false;
+            RecalculateSelectedCount();
+        }
+
+        ApplyFilter();
+    }
 
     partial void OnSelectedSortOptionChanged(BilibiliSortOptionItem? value)
     {
@@ -163,8 +186,13 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
 
     private void ApplyFilter()
     {
+        MutualCount = Channels.Count(c => c.IsMutual);
+
         var q = (FilterText ?? string.Empty).Trim();
         IEnumerable<BilibiliFollowing> source = Channels.OrderBy(c => c.SortIndex);
+
+        if (ExcludeMutual)
+            source = source.Where(c => !c.IsMutual);
 
         if (!string.IsNullOrEmpty(q))
         {
@@ -332,10 +360,19 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void SelectAll()
     {
+        var targets = ExcludeMutual
+            ? Channels.Where(c => !c.IsMutual).ToList()
+            : Channels.ToList();
+
         foreach (var ch in Channels)
+            ch.IsSelected = false;
+        foreach (var ch in targets)
             ch.IsSelected = true;
+
         RecalculateSelectedCount();
-        StatusMessage = $"已全选全部 {Channels.Count} 个关注 UP。";
+        StatusMessage = ExcludeMutual
+            ? $"已全选 {targets.Count} 个关注 UP（已排除 {MutualCount} 个已互粉）。"
+            : $"已全选全部 {targets.Count} 个关注 UP。";
     }
 
     /// <summary>勾选当前列表（含搜索排序）前 N 个 UP。</summary>
