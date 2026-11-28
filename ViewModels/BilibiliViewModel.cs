@@ -102,7 +102,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         _api = api;
         _fileDialogs = fileDialogs;
         _suppressSortReload = true;
-        SelectedSortOption = SortOptions[0]; // 最近关注 = 本应用默认
+        SelectedSortOption = ResolveSavedSortOption(AppSettingsStore.Load().BilibiliSortMode);
         _suppressSortReload = false;
         Channels.CollectionChanged += OnChannelsCollectionChanged;
         _ = TryRestoreSessionAsync();
@@ -137,9 +137,18 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         if (_suppressSortReload || value is null || !IsAuthenticated)
             return;
 
+        // 记住上次选择的排序，下次启动直接沿用。
+        AppSettingsStore.Update(s => s.BilibiliSortMode = value.Mode.ToString());
+
         // Re-fetch with API order so list matches bilibili.com 关注列表 sorting.
         _ = ReloadWithCurrentSortAsync();
     }
+
+    /// <summary>Restore the last sort choice; unknown/missing values fall back to 最近关注.</summary>
+    private BilibiliSortOptionItem ResolveSavedSortOption(string? savedMode) =>
+        SortOptions.FirstOrDefault(o =>
+            string.Equals(o.Mode.ToString(), savedMode, StringComparison.OrdinalIgnoreCase))
+        ?? SortOptions[0];
 
     private async Task ReloadWithCurrentSortAsync()
     {

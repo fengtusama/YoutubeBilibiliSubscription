@@ -145,7 +145,7 @@ public partial class MainViewModel : ViewModelBase
         _auth = auth;
         _fileDialogs = fileDialogs;
         _suppressSortReload = true;
-        SelectedSortOption = SortOptions[0]; // relevance = youtube.com/feed/channels default
+        SelectedSortOption = ResolveSavedSortOption(AppSettingsStore.Load().YouTubeSortMode);
         _suppressSortReload = false;
         Channels.CollectionChanged += OnChannelsCollectionChanged;
         RefreshCredentialsStatus();
@@ -273,6 +273,9 @@ public partial class MainViewModel : ViewModelBase
         if (_suppressSortReload || value is null || !IsAuthenticated)
             return;
 
+        // 记住上次选择的排序，下次启动直接沿用。
+        AppSettingsStore.Update(s => s.YouTubeSortMode = value.Mode.ToString());
+
         if (_usingWebList)
         {
             ApplyFilter();
@@ -284,6 +287,12 @@ public partial class MainViewModel : ViewModelBase
 
         _ = ReloadWithCurrentSortAsync();
     }
+
+    /// <summary>Restore the last sort choice; unknown/missing values fall back to YouTube 相關度.</summary>
+    private SortOptionItem ResolveSavedSortOption(string? savedMode) =>
+        SortOptions.FirstOrDefault(o =>
+            string.Equals(o.Mode.ToString(), savedMode, StringComparison.OrdinalIgnoreCase))
+        ?? SortOptions[0];
 
     private async Task ReloadWithCurrentSortAsync()
     {
