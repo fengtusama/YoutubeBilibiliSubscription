@@ -50,7 +50,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
 
     /// <summary>排除已互粉的 UP：列表隐藏，且全选 / 前 N 个不会选中他们。</summary>
     [ObservableProperty]
-    public partial bool ExcludeMutual { get; set; }
+    public partial bool ExcludeMutual { get; set; } = true;
 
     [ObservableProperty]
     public partial int MutualCount { get; set; }
