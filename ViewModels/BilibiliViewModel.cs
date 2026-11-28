@@ -135,7 +135,11 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     /// <summary>Avoid re-fetch when binding initially sets SelectedSortOption.</summary>
     private bool _suppressSortReload;
 
-    public string TotalCountText => $"关注 UP 总数：{TotalCount}";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TotalCountText))]
+    public partial int RemainingCount { get; set; }
+
+    public string TotalCountText => $"关注 UP 总数：{TotalCount} · 排除后剩余：{RemainingCount}";
     public string SelectedCountText => $"已勾选：{SelectedCount}";
 
     public FileDialogService FileDialogs => _fileDialogs;
@@ -327,7 +331,9 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         FollowRangeCount = Channels.Count(IsInFollowRange);
 
         var q = (FilterText ?? string.Empty).Trim();
-        IEnumerable<BilibiliFollowing> source = Channels.Where(c => !IsFilteredOut(c)).OrderBy(c => c.SortIndex);
+        var eligible = Channels.Where(c => !IsFilteredOut(c)).ToList();
+        RemainingCount = eligible.Count;
+        IEnumerable<BilibiliFollowing> source = eligible;
 
         if (!string.IsNullOrEmpty(q))
         {
@@ -339,7 +345,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         }
 
         FilteredChannels.Clear();
-        foreach (var ch in source)
+        foreach (var ch in source.OrderBy(c => c.SortIndex))
             FilteredChannels.Add(ch);
     }
 
