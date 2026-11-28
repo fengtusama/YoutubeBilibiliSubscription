@@ -1,0 +1,210 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:YoutubeSubscription.Views">
+    <Styles.Resources>
+        <SolidColorBrush x:Key="CanvasBrush" Color="#F3F6FB" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="SoftBrush" Color="#F5F8FC" />
+        <SolidColorBrush x:Key="LineBrush" Color="#D7E1ED" />
+        <SolidColorBrush x:Key="InkBrush" Color="#152D4A" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#486078" />
+        <SolidColorBrush x:Key="AccentInkBrush" Color="#2453BC" />
+        <SolidColorBrush x:Key="AccentTintBrush" Color="#E7EFFD" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#9E3043" />
+        <SolidColorBrush x:Key="DangerTintBrush" Color="#FCEEF0" />
+        <SolidColorBrush x:Key="WarningBrush" Color="#855116" />
+        <SolidColorBrush x:Key="ScrimBrush" Color="#B8E7EEF7" />
+        <SolidColorBrush x:Key="ClearBrush" Color="Transparent" />
+
+        <!-- Blueprint inks for the two account connection illustrations. -->
+        <SolidColorBrush x:Key="PlotPaper" Color="#EAF1FE" />
+        <SolidColorBrush x:Key="PlotGrid" Color="#D7E3F6" />
+        <SolidColorBrush x:Key="PlotGuide" Color="#A4BDE4" />
+        <SolidColorBrush x:Key="PlotLine" Color="#5E84CF" />
+        <SolidColorBrush x:Key="PlotFace" Color="#F5F9FF" />
+        <SolidColorBrush x:Key="PlotEdge" Color="#CADBF7" />
+        <SolidColorBrush x:Key="PlotShadow" Color="#DCE7F8" />
+        <SolidColorBrush x:Key="PlotBlue" Color="#3669D8" />
+        <SolidColorBrush x:Key="PlotBlueSide" Color="#234EA9" />
+
+        <StreamGeometry x:Key="PlayIcon">M2 4 Q2 2 4 2 H20 Q22 2 22 4 V16 Q22 18 20 18 H4 Q2 18 2 16 Z M10 6 V14 L16 10 Z</StreamGeometry>
+        <StreamGeometry x:Key="TvIcon">M4 5 H8 L5 1 L6.5 0 L10.5 5 H13.5 L17.5 0 L19 1 L16 5 H20 Q23 5 23 8 V17 Q23 20 20 20 H4 Q1 20 1 17 V8 Q1 5 4 5 Z M4 8 V17 H20 V8 Z M7 10 H9 V14 H7 Z M15 10 H17 V14 H15 Z</StreamGeometry>
+        <StreamGeometry x:Key="StackIcon">M2 8 L14 2 L26 8 L14 14 Z M2 13 L4.5 11.8 L14 16.5 L23.5 11.8 L26 13 L14 19 Z M2 18 L4.5 16.8 L14 21.5 L23.5 16.8 L26 18 L14 24 Z</StreamGeometry>
+        <StreamGeometry x:Key="SearchIcon">M8 1 A7 7 0 1 1 7.99 1 Z M8 3 A5 5 0 1 0 8.01 3 Z M12 13.5 L13.5 12 L20 18.5 L18.5 20 Z</StreamGeometry>
+        <StreamGeometry x:Key="InfoIcon">M10 1 A9 9 0 1 1 9.99 1 Z M10 2.6 A7.4 7.4 0 1 0 10.01 2.6 Z M9 9 H11 V15 H9 Z M9 5.5 H11 V7.5 H9 Z</StreamGeometry>
+    </Styles.Resources>
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{StaticResource CanvasBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style Selector="Button">
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="13,6" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Button:not(.accent):not(.rowLink):not(.link):not(.danger)">
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBox, ComboBox">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="TextBox.channelSearch">
+        <Setter Property="PlaceholderText" Value="搜尋頻道名稱、@handle…" />
+    </Style>
+    <Style Selector="Button.danger">
+        <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+        <Setter Property="Background" Value="{StaticResource DangerTintBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+    </Style>
+    <Style Selector="Button.link">
+        <Setter Property="Background" Value="{StaticResource ClearBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClearBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+        <Setter Property="Padding" Value="7,4" />
+    </Style>
+    <Style Selector="Button.rowLink">
+        <Setter Property="Background" Value="{StaticResource ClearBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ClearBrush}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="TextBlock.pageTitle">
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.detail">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.step">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+        <Setter Property="Margin" Value="0,2,0,0" />
+    </Style>
+    <Style Selector="Border.sheet">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.badge">
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Background" Value="{StaticResource AccentTintBrush}" />
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.badge TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+    </Style>
+    <Style Selector="Border.operation">
+        <Setter Property="Background" Value="{StaticResource ScrimBrush}" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="Border.dialog">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="26" />
+        <Setter Property="MaxWidth" Value="460" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.channels">
+        <Setter Property="Background" Value="{StaticResource ClearBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.channels ListBoxItem">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Border.statusBar">
+        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="28,10" />
+    </Style>
+    <Style Selector="Grid.workspace">
+        <Setter Property="Margin" Value="32,24,32,26" />
+        <Setter Property="RowSpacing" Value="18" />
+        <Setter Property="MaxWidth" Value="1280" />
+    </Style>
+    <Style Selector="Border.artPanel">
+        <Setter Property="Width" Value="366" />
+    </Style>
+    <Style Selector="ScrollViewer.setupForm">
+        <Setter Property="Padding" Value="30,24" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <ContainerQuery Name="workspace" Query="max-width:900">
+        <Style Selector="Border.artPanel">
+            <Setter Property="Width" Value="268" />
+        </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="workspace" Query="max-width:760">
+        <Style Selector="TextBox.channelSearch">
+            <Setter Property="PlaceholderText" Value="搜尋頻道…" />
+        </Style>
+        <Style Selector="Border.artPanel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid.workspace">
+            <Setter Property="Margin" Value="18,14,18,16" />
+            <Setter Property="RowSpacing" Value="10" />
+        </Style>
+        <Style Selector="TextBlock.pageTitle">
+            <Setter Property="FontSize" Value="26" />
+        </Style>
+    </ContainerQuery>
+    <Style Selector="Grid.pageContent.busy, Grid.pageContent.confirming, Grid.pageContent.confirmingAll, Grid.pageContent.openingAll">
+        <Setter Property="IsEnabled" Value="False" />
+    </Style>
+    <Style Selector="views|ConfirmationPanel">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Classes="operation">
+                    <Border Classes="dialog" KeyboardNavigation.TabNavigation="Cycle">
+                        <StackPanel Spacing="16">
+                            <TextBlock Text="{TemplateBinding Header}" Classes="heading" TextWrapping="Wrap" />
+                            <TextBlock Text="{TemplateBinding Content}" Classes="detail" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                                <Button Name="Back" Content="返回" Command="{TemplateBinding CancelCommand}" />
+                                <Button Name="Accept" Content="{TemplateBinding ConfirmText}"
+                                        Command="{TemplateBinding ConfirmCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="views|ConfirmationPanel.destructive /template/ Button#Accept">
+        <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+        <Setter Property="Background" Value="{StaticResource DangerTintBrush}" />
+    </Style>
+</Styles>

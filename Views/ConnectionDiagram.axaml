@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:YoutubeSubscription.Views"
+             x:Class="YoutubeSubscription.Views.ConnectionDiagram"
+             IsHitTestVisible="False" Focusable="False">
+    <UserControl.Styles>
+        <Style Selector="Path">
+            <Setter Property="StrokeThickness" Value="1" />
+        </Style>
+        <Style Selector="Path.television">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|ConnectionDiagram.bilibili Path.television">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|ConnectionDiagram.bilibili Path.play">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </UserControl.Styles>
+    <Panel Background="{StaticResource PlotPaper}" ClipToBounds="True">
+        <Border>
+            <Border.Background>
+                <DrawingBrush TileMode="Tile" DestinationRect="0,0,24,24" Stretch="Fill">
+                    <DrawingBrush.Drawing>
+                        <DrawingGroup>
+                            <GeometryDrawing Brush="{StaticResource PlotPaper}" Geometry="M0 0 H24 V24 H0 Z" />
+                            <GeometryDrawing Brush="{StaticResource PlotGrid}" Geometry="M0 0 H24 V0.7 H0 Z M0 0 H0.7 V24 H0 Z" />
+                        </DrawingGroup>
+                    </DrawingBrush.Drawing>
+                </DrawingBrush>
+            </Border.Background>
+        </Border>
+        <Viewbox Margin="14" MaxWidth="380" MaxHeight="380" Stretch="Uniform">
+            <Canvas Width="370" Height="350">
+                <!-- Registration marks and projected edges tie the layers to the drafting grid. -->
+                <Path Stroke="{StaticResource PlotGuide}" Data="M12 22 H24 M18 16 V28 M346 22 H358 M352 16 V28 M12 328 H24 M18 322 V334 M346 328 H358 M352 322 V334" />
+                <Path Fill="{StaticResource PlotShadow}" Data="M35 239 L198 150 L337 218 L173 308 Z" />
+                <Path Stroke="{StaticResource PlotGuide}" StrokeDashArray="3,4"
+                      Data="M42 150 V241 M198 58 V156 M327 128 V217 M171 208 V299 M25 250 L351 74" />
+                <!-- Two indexed records beneath the media tile. -->
+                <Path Fill="{StaticResource PlotEdge}" Stroke="{StaticResource PlotLine}" StrokeJoin="Round"
+                      Data="M42 225 L198 140 L327 203 V211 L171 296 L42 233 Z" />
+                <Path Fill="{StaticResource PlotFace}" Stroke="{StaticResource PlotLine}" StrokeJoin="Round"
+                      Data="M42 225 L198 140 L327 203 L171 288 Z" />
+                <Path Stroke="{StaticResource PlotGuide}" Data="M70 225 L196 156 L300 205 M88 232 L150 199 M99 238 L161 205 M111 244 L148 224 M128 253 L183 223 M161 270 L298 196" />
+                <Path Fill="{StaticResource PlotEdge}" Stroke="{StaticResource PlotLine}" StrokeJoin="Round"
+                      Data="M42 191 L198 106 L327 169 V177 L171 262 L42 199 Z" />
+                <Path Fill="{StaticResource PlotFace}" Stroke="{StaticResource PlotLine}" StrokeJoin="Round"
+                      Data="M42 191 L198 106 L327 169 L171 254 Z" />
+                <Path Stroke="{StaticResource PlotGuide}" Data="M67 191 L194 122 L300 175 M86 198 L164 155 M99 204 L176 162 M124 215 L255 143 M140 224 L267 154 M157 232 L285 163" />
+                <Path Stroke="{StaticResource PlotLine}" StrokeDashArray="2,3" Data="M42 160 V190 M171 224 V253 M327 139 V169 M171 263 V286" />
+                <!-- The top face uses local, unprojected coordinates for the platform glyph and controls. -->
+                <Path Fill="{StaticResource PlotBlueSide}" Stroke="{StaticResource PlotBlueSide}" StrokeJoin="Round"
+                      Data="M42 153 L198 68 L327 131 V139 L171 224 L42 161 Z" />
+                <Canvas RenderTransformOrigin="0,0">
+                    <Canvas.RenderTransform>
+                        <MatrixTransform Matrix="0.975,-0.53125,0.80625,0.39375,42,153" />
+                    </Canvas.RenderTransform>
+                    <Path Fill="{StaticResource PlotFace}" Data="M0 0 H160 V160 H0 Z" />
+                    <Path Fill="{StaticResource PlotBlue}" Data="M7 7 H153 V124 H7 Z" />
+                    <Path Stroke="{StaticResource PlotGuide}" StrokeThickness="1" Data="M13 22 V13 H22 M137 13 H146 V22 M13 109 V118 H22 M137 118 H146 V109" />
+                    <Path Classes="play" Fill="{StaticResource SurfaceBrush}" Data="M65 38 Q62 36 62 40 V93 Q62 97 66 94 L107 68 Q110 66 106 64 Z" />
+                    <Path Classes="television" Stroke="{StaticResource SurfaceBrush}" StrokeThickness="5" StrokeJoin="Round" StrokeLineCap="Round"
+                          Data="M55 48 H107 Q112 48 112 53 V86 Q112 92 106 92 H54 Q49 92 49 86 V54 Q49 48 55 48 Z M69 48 L58 34 M93 48 L105 34 M66 62 V71 M94 62 V71 M75 77 Q80 83 86 77" />
+                    <Path Fill="{StaticResource PlotEdge}" Data="M12 138 H149 V143 H12 Z" />
+                    <Path Fill="{StaticResource PlotBlue}" Data="M12 138 H77 V143 H12 Z" />
+                    <Path Fill="{StaticResource PlotBlueSide}" Data="M74 134 H80 V147 H74 Z" />
+                </Canvas>
+                <Path Stroke="{StaticResource PlotLine}" StrokeThickness="1.2" StrokeJoin="Round"
+                      Data="M42 153 L198 68 L327 131 L171 216 Z M171 216 V224" />
+            </Canvas>
+        </Viewbox>
+    </Panel>
+</UserControl>

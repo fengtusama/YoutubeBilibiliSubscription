@@ -2,29 +2,86 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:YoutubeSubscription.ViewModels"
         xmlns:views="using:YoutubeSubscription.Views"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="720"
         x:Class="YoutubeSubscription.Views.MainWindow"
         x:DataType="vm:ShellViewModel"
-        Width="1040"
-        Height="740"
-        MinWidth="780"
-        MinHeight="520"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="訂閱管理 · YouTube / B站">
-
-    <Design.DataContext>
-        <vm:ShellViewModel />
-    </Design.DataContext>
-
-    <TabControl SelectedIndex="{Binding SelectedTabIndex}"
-                Padding="0"
-                Margin="0">
-        <TabItem Header="YouTube">
+        Width="1080" Height="720" MinWidth="640" MinHeight="500"
+        Icon="/Assets/avalonia-logo.ico" Title="訂閱管理 · YouTube / B站">
+    <Window.Styles>
+        <Style Selector="TabItem.platform">
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="Background" Value="{StaticResource ClearBrush}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="5"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Header}"
+                                          ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="TabItem.platform:pointerover">
+            <Setter Property="Background" Value="{StaticResource AccentTintBrush}" />
+        </Style>
+        <Style Selector="TabItem.platform:selected">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource AccentInkBrush}" />
+        </Style>
+        <Style Selector="TabItem.platform:focus-visible">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentInkBrush}" />
+        </Style>
+    </Window.Styles>
+    <TabControl SelectedIndex="{Binding SelectedTabIndex}" Padding="0"
+                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <TabControl.Template>
+            <ControlTemplate>
+                <Grid RowDefinitions="Auto,*">
+                    <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}"
+                            BorderThickness="0,0,0,1" Padding="28,12">
+                        <Grid ColumnDefinitions="*,Auto" MaxWidth="1288">
+                            <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
+                                <Border Width="36" Height="36" Background="{StaticResource AccentInkBrush}" CornerRadius="9">
+                                    <PathIcon Data="{StaticResource StackIcon}" Width="24" Height="24"
+                                              Foreground="{StaticResource SurfaceBrush}" />
+                                </Border>
+                                <TextBlock Text="訂閱管理" FontWeight="Bold" FontSize="19"
+                                           Foreground="{StaticResource InkBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="{StaticResource SoftBrush}"
+                                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="3">
+                                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Panel Grid.Row="1" ClipToBounds="True" Container.Name="workspace" Container.Sizing="Width">
+                        <ContentPresenter Name="PART_SelectedContentHost2" IsVisible="False"
+                                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                        <ContentPresenter Name="PART_SelectedContentHost"
+                                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    </Panel>
+                </Grid>
+            </ControlTemplate>
+        </TabControl.Template>
+        <TabItem Classes="platform" AutomationProperties.Name="YouTube">
+            <TabItem.Header>
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <PathIcon Width="17" Height="15" Data="{StaticResource PlayIcon}" />
+                    <TextBlock Text="YouTube" FontWeight="SemiBold" />
+                </StackPanel>
+            </TabItem.Header>
             <views:YouTubeView DataContext="{Binding YouTube}" />
         </TabItem>
-        <TabItem Header="B站">
+        <TabItem Classes="platform" AutomationProperties.Name="Bilibili">
+            <TabItem.Header>
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <PathIcon Width="17" Height="15" Data="{StaticResource TvIcon}" />
+                    <TextBlock Text="Bilibili" FontWeight="SemiBold" />
+                </StackPanel>
+            </TabItem.Header>
             <views:BilibiliView DataContext="{Binding Bilibili}" />
         </TabItem>
     </TabControl>
