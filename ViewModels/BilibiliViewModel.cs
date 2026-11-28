@@ -13,7 +13,11 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
 {
     private readonly BilibiliApiClient _api;
     private readonly FileDialogService _fileDialogs;
+    private readonly HashSet<long> _excludedMids;
     private CancellationTokenSource? _loadCts;
+
+    /// <summary>建構期間還原設定時，不要立刻把預設值寫回 settings.json。</summary>
+    private bool _settingsLoaded;
 
     public ObservableCollection<BilibiliFollowing> Channels { get; } = [];
     public ObservableCollection<BilibiliFollowing> FilteredChannels { get; } = [];
@@ -48,6 +52,15 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     public partial int MutualCount { get; set; }
 
     public string ExcludeMutualText => $"排除已互粉（{MutualCount}）";
+
+    /// <summary>排除分身名单中的 UP：列表隐藏，且全选 / 前 N 个不会选中他们。</summary>
+    [ObservableProperty]
+    public partial bool ExcludeAlts { get; set; } = true;
+
+    [ObservableProperty]
+    public partial int AltCount { get; set; }
+
+    public string ExcludeAltText => $"排除分身（{AltCount}）";
 
     [ObservableProperty]
     public partial bool IsConfirmUnfollowVisible { get; set; }
@@ -101,9 +114,13 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     {
         _api = api;
         _fileDialogs = fileDialogs;
+        var settings = AppSettingsStore.Load();
+        _excludedMids = (settings.ExcludedMids ?? []).ToHashSet();
         _suppressSortReload = true;
-        SelectedSortOption = ResolveSavedSortOption(AppSettingsStore.Load().BilibiliSortMode);
+        SelectedSortOption = ResolveSavedSortOption(settings.BilibiliSortMode);
         _suppressSortReload = false;
+        ExcludeAlts = settings.ExcludeAlts;
+        _settingsLoaded = true;
         Channels.CollectionChanged += OnChannelsCollectionChanged;
         _ = TryRestoreSessionAsync();
     }
@@ -117,20 +134,40 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     partial void OnTotalCountChanged(long value) => OnPropertyChanged(nameof(TotalCountText));
     partial void OnSelectedCountChanged(int value) => OnPropertyChanged(nameof(SelectedCountText));
     partial void OnMutualCountChanged(int value) => OnPropertyChanged(nameof(ExcludeMutualText));
+    partial void OnAltCountChanged(int value) => OnPropertyChanged(nameof(ExcludeAltText));
     partial void OnFilterTextChanged(string value) => ApplyFilter();
 
     partial void OnExcludeMutualChanged(bool value)
     {
-        // 勾选时先取消已互粉的勾选，避免被「排除」后仍被取消关注。
-        if (value)
-        {
-            foreach (var ch in Channels.Where(c => c.IsMutual && c.IsSelected))
-                ch.IsSelected = false;
-            RecalculateSelectedCount();
-        }
-
+        DeselectFilteredOut();
         ApplyFilter();
     }
+
+    partial void OnExcludeAltsChanged(bool value)
+    {
+        DeselectFilteredOut();
+        ApplyFilter();
+
+        if (_settingsLoaded)
+            AppSettingsStore.Update(s => s.ExcludeAlts = value);
+    }
+
+    /// <summary>取消已被「排除」条件隐藏的勾选，避免被排除后仍被取消关注。</summary>
+    private void DeselectFilteredOut()
+    {
+        var changed = false;
+        foreach (var ch in Channels.Where(c => c.IsSelected && IsFilteredOut(c)))
+        {
+            ch.IsSelected = false;
+            changed = true;
+        }
+
+        if (changed)
+            RecalculateSelectedCount();
+    }
+
+    private bool IsFilteredOut(BilibiliFollowing channel) =>
+        (ExcludeMutual && channel.IsMutual) || (ExcludeAlts && channel.IsAlt);
 
     partial void OnSelectedSortOptionChanged(BilibiliSortOptionItem? value)
     {
@@ -196,12 +233,15 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     private void ApplyFilter()
     {
         MutualCount = Channels.Count(c => c.IsMutual);
+        AltCount = Channels.Count(c => c.IsAlt);
 
         var q = (FilterText ?? string.Empty).Trim();
         IEnumerable<BilibiliFollowing> source = Channels.OrderBy(c => c.SortIndex);
 
         if (ExcludeMutual)
             source = source.Where(c => !c.IsMutual);
+        if (ExcludeAlts)
+            source = source.Where(c => !c.IsAlt);
 
         if (!string.IsNullOrEmpty(q))
         {
@@ -320,6 +360,9 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
         var sortMode = SelectedSortOption?.Mode ?? BilibiliFollowingSortMode.RecentFollow;
 
         var (list, total) = await _api.ListFollowingsAsync(mid, sortMode, progress, token);
+        foreach (var ch in list)
+            ch.IsAlt = _excludedMids.Contains(ch.Mid);
+
         Channels.Clear();
         foreach (var ch in list)
             Channels.Add(ch);
@@ -369,9 +412,7 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void SelectAll()
     {
-        var targets = ExcludeMutual
-            ? Channels.Where(c => !c.IsMutual).ToList()
-            : Channels.ToList();
+        var targets = Channels.Where(c => !IsFilteredOut(c)).ToList();
 
         foreach (var ch in Channels)
             ch.IsSelected = false;
@@ -379,8 +420,9 @@ public partial class BilibiliViewModel : ViewModelBase, IDisposable
             ch.IsSelected = true;
 
         RecalculateSelectedCount();
-        StatusMessage = ExcludeMutual
-            ? $"已全选 {targets.Count} 个关注 UP（已排除 {MutualCount} 个已互粉）。"
+        var skipped = Channels.Count - targets.Count;
+        StatusMessage = skipped > 0
+            ? $"已全选 {targets.Count} 个关注 UP（已排除 {skipped} 个已互粉／分身）。"
             : $"已全选全部 {targets.Count} 个关注 UP。";
     }
 

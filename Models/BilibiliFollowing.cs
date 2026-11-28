@@ -26,6 +26,9 @@ public partial class BilibiliFollowing : ObservableObject
     /// <summary>对方也关注了本账号（B 站关系 attribute = 6）。</summary>
     public bool IsMutual { get; init; }
 
+    /// <summary>UID 在设定的分身名单中（settings.json → ExcludedMids）。</summary>
+    public bool IsAlt { get; set; }
+
     /// <summary>列表右侧的关系徽章文字：已互粉 / 已关注。</summary>
     public string RelationBadgeText => IsMutual ? "已互粉" : "已关注";
 

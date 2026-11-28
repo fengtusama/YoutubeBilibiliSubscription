@@ -10,6 +10,15 @@ public sealed class AppSettings
 
     /// <summary>Last YouTube subscription sort (enum name, e.g. Activity).</summary>
     public string? YouTubeSortMode { get; set; }
+
+    /// <summary>
+    /// UIDs treated as 分身 (alt accounts): hidden from the Bilibili list and never
+    /// bulk-selected. Edit this list in settings.json to add or remove entries.
+    /// </summary>
+    public List<long> ExcludedMids { get; set; } = [3706990272449316, 1875212];
+
+    /// <summary>Hide <see cref="ExcludedMids"/> rows in the Bilibili list (default on).</summary>
+    public bool ExcludeAlts { get; set; } = true;
 }
 
 /// <summary>

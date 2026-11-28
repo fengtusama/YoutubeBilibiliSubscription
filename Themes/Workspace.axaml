@@ -12,6 +12,7 @@
         <SolidColorBrush x:Key="AccentTintBrush" Color="#E7EFFD" />
         <SolidColorBrush x:Key="MutualInkBrush" Color="#1B6B4A" />
         <SolidColorBrush x:Key="MutualTintBrush" Color="#E3F4EC" />
+        <SolidColorBrush x:Key="AltTintBrush" Color="#E9EEF5" />
         <SolidColorBrush x:Key="DangerBrush" Color="#9E3043" />
         <SolidColorBrush x:Key="DangerTintBrush" Color="#FCEEF0" />
         <SolidColorBrush x:Key="WarningBrush" Color="#855116" />
@@ -125,6 +126,12 @@
     </Style>
     <Style Selector="Border.badge.mutual TextBlock">
         <Setter Property="Foreground" Value="{StaticResource MutualInkBrush}" />
+    </Style>
+    <Style Selector="Border.badge.alt">
+        <Setter Property="Background" Value="{StaticResource AltTintBrush}" />
+    </Style>
+    <Style Selector="Border.badge.alt TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
     </Style>
     <Style Selector="Border.operation">
         <Setter Property="Background" Value="{StaticResource ScrimBrush}" />
